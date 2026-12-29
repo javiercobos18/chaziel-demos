@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo CHAZIEL: asistente de gerencia</title>
+<meta name="claude:search" content="Demo de CHAZIEL con datos ficticios: muestra el lunes caótico de una gerente, con correos, cruces de agenda y pendientes que se acumulan, y cómo un asistente los ordena. Incluye una calculadora de horas perdidas al mes.">
+<style>
+:root{color-scheme:dark;--bg:#000;--navy:#0a1b33;--tq:#2fe0cf;--al:#ff5d6c;--tx:#fff;--mu:#9db0c9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:1.7rem;line-height:1.15;margin:8px 0}
+p{margin:4px 0;color:var(--mu);font-size:.9rem}
+#k{display:flex;gap:8px;margin:14px 0}
+#k div{flex:1;background:var(--navy);border-radius:12px;padding:10px;text-align:center;font-size:.75rem;color:var(--mu)}
+#k b{display:block;font-size:2rem;color:var(--al)}
+.i{background:var(--navy);border-left:4px solid var(--al);border-radius:10px;padding:10px 12px;margin:8px 0;animation:in .4s both;transition:border-color .4s}
+.i.ok{border-color:var(--tq)}
+.i small{display:block;color:var(--al);font-weight:600}
+.ok small{color:var(--tq)}
+@keyframes in{from{opacity:0;transform:translateY(-12px)}}
+button{width:100%;font:700 1.05rem system-ui;background:var(--tq);color:#000;border:0;border-radius:999px;padding:14px;margin:8px 0;cursor:pointer}
+#fin{border:1px solid var(--tq);border-radius:14px;padding:14px;margin-top:12px}
+input{width:100%;accent-color:var(--tq)}
+#h{font-size:1.6rem;color:var(--al)}
+</style></head><body><main>
+<p>CHAZIEL · simulación con datos ficticios</p>
+<h1>Lunes, 8:00 a. m.<br>¿Cuánto se te va a escapar hoy?</h1>
+<div id="k"></div>
+<button id="go">Activar el asistente CHAZIEL</button>
+<div id="l"></div>
+<div id="fin">
+<p>Haz la cuenta con tu propio día:</p>
+<label>Horas diarias en correos, citas y recordatorios: <b id="n"></b>
+<input id="r" type="range" min="0.5" max="6" step="0.5" value="2"></label>
+<p><b id="h"></b> al mes (22 días hábiles) en tareas que en buena parte se pueden automatizar.</p>
+<p>¿Cuál de estos problemas te pasó esta semana? Empecemos un piloto por ese.</p>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const C=[
+['📧 “Si no recibo la propuesta hoy, cotizo con otro”','Cliente en riesgo · sin abrir hace 2 días','Detectado como urgente y borrador listo para aprobar'],
+['📅 Comité y cliente a la misma hora','Cruce de agenda','Cliente propuesto para las 11:30, pendiente de su confirmación'],
+['📄 Contrato sin firmar','Vence hoy','Puesto de primero, con recordatorio a las 3:00'],
+['🧾 Factura de proveedor perdida en la bandeja','Posible recargo','Clasificada en Pagos con alerta'],
+['✅ “¿Quién iba a hacer el informe?”','Tarea sin dueño','Asignada a Andrés, recordatorio programado']];
+let run=0;
+function kpi(n){$('k').innerHTML=[[n*9+(n?2:0),'correos sin ordenar'],[n,'asuntos en riesgo']].map(([v,t])=>`<div><b style="color:var(--${n?'al':'tq'})">${v}</b>${t}</div>`).join('')}
+function paint(){$('l').innerHTML=C.map((c,i)=>`<div class="i" style="animation-delay:${i*.5}s">${c[0]}<small>${c[1]}</small></div>`).join('');kpi(C.length)}
+$('go').onclick=()=>{
+if(run==2){run=0;paint();$('go').textContent='Activar el asistente CHAZIEL';return}
+if(run)return;run=1;$('go').textContent='Ordenando…';
+[...$('l').children].forEach((e,i)=>setTimeout(()=>{e.style.animation='none';e.classList.add('ok');e.querySelector('small').textContent='✓ '+C[i][2];kpi(C.length-1-i);
+if(i==C.length-1){run=2;$('go').textContent='Ver el caos otra vez'}},900*(i+1)))};
+function calc(){$('n').textContent=$('r').value;$('h').textContent=$('r').value*22+' horas'}
+$('r').oninput=calc;calc();paint();
+</script></body></html>
